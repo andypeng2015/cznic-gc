@@ -37,6 +37,8 @@ const (
 )
 
 var (
+	goarch             = runtime.GOARCH
+	goos               = runtime.GOOS
 	oBSrc              = flag.String("bsrc", runtime.GOROOT(), "")
 	oHeap              = flag.Bool("heap", false, "")
 	oNReport           = flag.Bool("nreport", false, "")
@@ -44,8 +46,9 @@ var (
 	oReport            = flag.Bool("report", false, "")
 	oSrc               = flag.String("src", defaultSrc, "")
 	oTrc               = flag.Bool("trc", false, "")
-	oTrcObjects        = flag.Bool("trco", false, "")
 	oTrcExpectedErrors = flag.Bool("trcee", false, "")
+	oTrcObjects        = flag.Bool("trco", false, "")
+	target             = fmt.Sprintf("%s/%s", goos, goarch)
 
 	re     *regexp.Regexp
 	wd     string
@@ -1150,6 +1153,11 @@ func TestTypeCheck(t *testing.T) {
 }
 
 func TestGoTypeCheck(t *testing.T) {
+	switch target {
+	case "openbsd/amd64":
+		t.Skip("OOM")
+	}
+
 	cfg := &packages.Config{Mode: packages.NeedFiles | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo | packages.NeedTypesSizes}
 	p := newTestParallel(1)
 	root := filepath.Join(runtime.GOROOT(), "src")
